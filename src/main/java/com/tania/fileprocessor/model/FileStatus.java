@@ -1,2 +1,3 @@
-package com.tania.fileprocessor.model;public class FileStatus {
-}
+package com.tania.fileprocessor.model;
+
+public enum FileStatus {PENDING,PROCESSING,COMPLETED,FAILED}
