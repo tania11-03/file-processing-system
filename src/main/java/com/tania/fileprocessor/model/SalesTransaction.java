@@ -17,7 +17,7 @@ public class SalesTransaction {
     private int quantity;
     private BigDecimal unitPrice;
     private LocalDate transactionDate;
-    private Long field;
+    private Long fileId;
 
     public Long getId() {
         return id;
@@ -73,11 +73,11 @@ public class SalesTransaction {
         this.transactionDate = transactionDate;
     }
 
-    public Long getField() {
-        return field;
+    public Long getFileId() {
+        return fileId;
     }
 
-    public void setField(Long field) {
-        this.field = field;
+    public void setFileId(Long fileId) {
+        this.fileId = fileId;
     }
 }
