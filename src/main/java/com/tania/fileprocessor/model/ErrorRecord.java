@@ -8,7 +8,7 @@ public class ErrorRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long field;
+    private Long fileId;
     @Column(name="row_num")
     private long rowNumber;
     @Column(length=1000)
@@ -19,14 +19,12 @@ public class ErrorRecord {
         return id;
     }
 
-
-
-    public Long getField() {
-        return field;
+    public Long getFileId() {
+        return fileId;
     }
 
-    public void setField(Long field) {
-        this.field = field;
+    public void setFileId(Long fileId) {
+        this.fileId = fileId;
     }
 
     public long getRowNumber() {
