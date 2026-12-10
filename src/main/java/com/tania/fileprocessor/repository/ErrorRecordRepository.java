@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ErrorRecordRepository extends JpaRepository<ErrorRecord,Long> {
     List<ErrorRecord> findByFileId(Long fileId);
+    long countByFileId(Long fileId);
 }

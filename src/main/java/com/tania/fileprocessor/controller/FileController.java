@@ -3,6 +3,7 @@
 
 import com.tania.fileprocessor.model.FileUpload;
 import com.tania.fileprocessor.repository.FileUploadRepository;
+import com.tania.fileprocessor.service.FileProcessingService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,9 +24,11 @@ import java.nio.file.StandardCopyOption;
                 "transactionId,customerName,productName,quantity,unitPrice,transactionDate";
 
         private final FileUploadRepository repository;
+        private final FileProcessingService processingService;
 
-        public FileController(FileUploadRepository repository) {
+        public FileController(FileUploadRepository repository,FileProcessingService processingService) {
             this.repository = repository;
+            this.processingService=processingService;
         }
 
         @PostMapping
@@ -55,7 +58,7 @@ import java.nio.file.StandardCopyOption;
 
             Path target = dir.resolve(upload.getId() + ".csv");
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
-
+processingService.processAsync(upload.getId());
             return ResponseEntity.ok(upload);
         }
 
