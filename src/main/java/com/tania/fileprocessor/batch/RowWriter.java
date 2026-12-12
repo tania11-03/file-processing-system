@@ -8,7 +8,9 @@ import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.batch.infrastructure.item.ItemWriter;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class RowWriter implements ItemWriter<ProcessedRow> {
 
@@ -28,19 +30,44 @@ public class RowWriter implements ItemWriter<ProcessedRow> {
         List<SalesTransaction> valid = new ArrayList<>();
         List<ErrorRecord> errors = new ArrayList<>();
 
+        // 1. Collect the transaction IDs of the valid rows in this chunk
+        List<String> ids = new ArrayList<>();
         for (ProcessedRow row : chunk.getItems()) {
             if (row.result().isValid()) {
-                valid.add(row.result().transaction());
-            } else {
-                ErrorRecord e = new ErrorRecord();
-                e.setFileId(fileId);
-                e.setRowNumber(row.rowNumber());
-                e.setRawRow(row.line());
-                e.setReason(row.result().error());
-                errors.add(e);
+                ids.add(row.result().transaction().getTransactionId());
             }
         }
+
+        // 2. Ask the database which of these IDs already exist (one query per chunk)
+        Set<String> seen = new HashSet<>();
+        for (SalesTransaction existing : salesRepo.findByTransactionIdIn(ids)) {
+            seen.add(existing.getTransactionId());
+        }
+
+        // 3. Sort each row into valid or error
+        for (ProcessedRow row : chunk.getItems()) {
+            if (!row.result().isValid()) {
+                errors.add(error(row, row.result().error()));
+            } else {
+                SalesTransaction t = row.result().transaction();
+                if (seen.add(t.getTransactionId())) {
+                    valid.add(t);
+                } else {
+                    errors.add(error(row, "duplicate transactionId " + t.getTransactionId()));
+                }
+            }
+        }
+
         salesRepo.saveAll(valid);
         errorRepo.saveAll(errors);
+    }
+
+    private ErrorRecord error(ProcessedRow row, String reason) {
+        ErrorRecord e = new ErrorRecord();
+        e.setFileId(fileId);
+        e.setRowNumber(row.rowNumber());
+        e.setRawRow(row.line());
+        e.setReason(reason);
+        return e;
     }
 }
