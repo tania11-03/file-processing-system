@@ -15,6 +15,16 @@ public class FileUpload {
     private long totalRows;
     private long validRows;
     private long errorRows;
+    private long lastRow;
+
+    public long getLastRow() {
+        return lastRow;
+    }
+
+    public void setLastRow(long lastRow) {
+        this.lastRow = lastRow;
+    }
+
     private LocalDateTime uploadedAt=LocalDateTime.now();
 
     public Long getId() {

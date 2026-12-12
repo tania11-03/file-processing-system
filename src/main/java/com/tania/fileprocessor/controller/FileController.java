@@ -1,6 +1,7 @@
 
     package com.tania.fileprocessor.controller;
 
+import com.tania.fileprocessor.model.FileStatus;
 import com.tania.fileprocessor.model.FileUpload;
 import com.tania.fileprocessor.repository.FileUploadRepository;
 import com.tania.fileprocessor.service.FileProcessingService;
@@ -67,6 +68,16 @@ processingService.processAsync(upload.getId());
             return repository.findById(id)
                     .<ResponseEntity<?>>map(ResponseEntity::ok)
                     .orElse(ResponseEntity.notFound().build());
+        }
+        @PostMapping("/{id}/restart")
+        public ResponseEntity<?> restart(@PathVariable Long id) {
+            return repository.findById(id).<ResponseEntity<?>>map(f -> {
+                if (f.getStatus() != FileStatus.FAILED) {
+                    return ResponseEntity.badRequest().body("Only FAILED files can be restarted");
+                }
+                processingService.processAsync(id);
+                return ResponseEntity.ok("Restart started from row " + (f.getLastRow() + 1));
+            }).orElse(ResponseEntity.notFound().build());
         }
     }
 

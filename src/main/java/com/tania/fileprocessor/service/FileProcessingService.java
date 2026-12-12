@@ -44,20 +44,21 @@ public class FileProcessingService {
         this.salesRepo = salesRepo;
         this.errorRepo = errorRepo;
     }
-
     @Async
     public void processAsync(Long fileId) {
         FileUpload upload = fileRepo.findById(fileId).orElseThrow();
+        long startAfter = upload.getLastRow();
         upload.setStatus(FileStatus.PROCESSING);
         fileRepo.save(upload);
 
+        boolean ok = false;
         try {
             Step step = new StepBuilder("processFile-" + fileId, jobRepository)
                     .<RawRow, ProcessedRow>chunk(1000)
                     .transactionManager(transactionManager)
-                    .reader(new CsvRowReader(Paths.get("uploads", fileId + ".csv")))
+                    .reader(new CsvRowReader(Paths.get("uploads", fileId + ".csv"), startAfter))
                     .processor(new RowProcessor(validator, fileId))
-                    .writer(new RowWriter(salesRepo, errorRepo, fileId))
+                    .writer(new RowWriter(salesRepo, errorRepo, fileRepo, fileId))
                     .build();
 
             Job job = new JobBuilder("fileJob-" + fileId, jobRepository)
@@ -66,20 +67,23 @@ public class FileProcessingService {
 
             JobParameters params = new JobParametersBuilder()
                     .addLong("fileId", fileId)
+                    .addLong("attempt", System.currentTimeMillis())
                     .toJobParameters();
 
             JobExecution execution = jobOperator.start(job, params);
-
-            long valid = salesRepo.countByFileId(fileId);
-            long errors = errorRepo.countByFileId(fileId);
-            upload.setValidRows(valid);
-            upload.setErrorRows(errors);
-            upload.setTotalRows(valid + errors);
-            upload.setStatus(execution.getStatus() == BatchStatus.COMPLETED
-                    ? FileStatus.COMPLETED : FileStatus.FAILED);
+            ok = execution.getStatus() == BatchStatus.COMPLETED;
         } catch (Exception e) {
-            upload.setStatus(FileStatus.FAILED);
+            ok = false;
         }
-        fileRepo.save(upload);
+
+        FileUpload fresh = fileRepo.findById(fileId).orElseThrow();
+        long valid = salesRepo.countByFileId(fileId);
+        long errors = errorRepo.countByFileId(fileId);
+        fresh.setValidRows(valid);
+        fresh.setErrorRows(errors);
+        fresh.setTotalRows(valid + errors);
+        fresh.setStatus(ok ? FileStatus.COMPLETED : FileStatus.FAILED);
+        fileRepo.save(fresh);
     }
+
 }
