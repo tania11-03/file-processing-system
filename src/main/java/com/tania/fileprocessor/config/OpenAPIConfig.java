@@ -1,0 +1,23 @@
+package com.tania.fileprocessor.config;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class OpenAPIConfig {
+
+    @Bean
+    public OpenAPI customOpenAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("File Processing System API")
+                        .version("1.0")
+                        .description("API documentation for uploading, validating, and batch-processing CSV sales transaction files.")
+                        .contact(new Contact()
+                                .name("Tania")
+                                .email("tania@example.com")));
+    }
+}

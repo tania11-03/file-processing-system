@@ -1,16 +1,22 @@
 package com.tania.fileprocessor.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Schema(description = "Details of an uploaded CSV file")
 public class FileUpload {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(description = "Auto-generated ID", example = "1")
     private Long id;
+
+    @Schema(description = "Original CSV filename", example = "sales_data.csv")
     private String fileName;
     @Enumerated(EnumType.STRING)
+    @Schema(description = "Processing status", example = "COMPLETED")
     private FileStatus status=FileStatus.PENDING;
     private long totalRows;
     private long validRows;
