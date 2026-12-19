@@ -69,12 +69,19 @@ How it works
 API endpoints
 
 Method	URL	Purpose
+
 POST	/files	Upload a CSV and start processing
+
 GET	/files	List all uploads
+
 GET	/files/{id}	Status and row counts for one upload
+
 GET	/files/{id}/errors	Download the error report as CSV
+
 POST	/files/{id}/restart	Resume a failed job
+
 GET	/health	Health check (no key needed)
+
 
 All /files endpoints need the header X-API-KEY. Swagger UI is at http://localhost:8081/swagger-ui/index.html.
 
