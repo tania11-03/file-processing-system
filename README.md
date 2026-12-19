@@ -111,9 +111,15 @@ Measured locally with chunk size 1,000.
 
 Times are the Spring Batch step duration reported in the application log.
 
+
+
 File  	     Rows	    Valid	   Errors	  Time
+
 Test file 1	  10,000	    10,000	    0	         14 s
+
 Test file 2	  100,000	 99,000	   1,000	      38 s
+
+
 
 In the 100,000-row file, every 100th row has an invalid quantity on purpose.
 
