@@ -87,25 +87,37 @@ All /files endpoints need the header X-API-KEY. Swagger UI is at http://localhos
 
 CSV format
 
-transactionId,customerName,productName,quantity,unitPrice,transactionDate
-T001,Asha,Keyboard,2,799.00,2026-11-01
-Column	Rule
+transactionId,  customerName,    productName, quantity, unitPrice,   transactionDate
+
+T001,  Asha,    Keyboard,  2,  799.00,  2026-11-01
+
+Column 	Rule 
+
 transactionId	Required, must be unique
+
 customerName	Required
+
 productName	Required
+
 quantity	Whole number greater than 0
+
 unitPrice	Number greater than 0
+
 transactionDate	Format yyyy-MM-dd
 
 Results
 
-Measured locally with chunk size 1,000. Times are the Spring Batch step duration reported in the application log.
+Measured locally with chunk size 1,000. 
 
-File	Rows	Valid	Errors	Time
-Test file 1	10,000	10,000	0	14 s
-Test file 2	100,000	99,000	1,000	38 s
+Times are the Spring Batch step duration reported in the application log.
 
-In the 100,000-row file, every 100th row has an invalid quantity on purpose. All 99,000 valid rows were saved with no duplicate transaction IDs, and all 1,000 invalid rows appear in the error report.
+File  	     Rows	    Valid	   Errors	  Time
+Test file 1	  10,000	    10,000	    0	         14 s
+Test file 2	  100,000	 99,000	   1,000	      38 s
+
+In the 100,000-row file, every 100th row has an invalid quantity on purpose.
+
+All 99,000 valid rows were saved with no duplicate transaction IDs, and all 1,000 invalid rows appear in the error report.
 
 Run locally
 
@@ -123,20 +135,29 @@ Tests
 Run all tests with mvn test, or run the src/test folder in IntelliJ. The tests cover:
 
 • Row validation rules (missing values, bad numbers, bad dates, wrong column count)
+
 • The CSV reader, including resuming after a checkpoint
+
 • The writer, including invalid rows and duplicates (with mocked repositories)
+
 • The API key filter (missing key, wrong key, correct key, open health endpoint)
 
 Limitations
 
 • Uploaded files are stored on the local disk.
+
 • Only one CSV layout (sales transactions) is supported.
+
 • Built to run locally; it is not deployed.
+
 • The API key is a simple shared secret, not per-user login.
 
 Possible improvements
 
 • Replace row-by-row inserts with true JDBC batch inserts for higher throughput
+
 • Support Excel files and more than one CSV layout
+
 • Store uploads in cloud storage and add a Docker setup
+
 • Mark jobs left in PROCESSING after a crash as FAILED when the app starts
