@@ -5,21 +5,33 @@ A Spring Boot backend that validates and loads large CSV sales files into MySQL 
 Highlights
 
 • Processes 100,000 rows in about 38 seconds in chunks of 1,000 rows (see Results)
+
 • Every invalid row is reported with its row number and reason
+
 • Duplicate transaction IDs are detected and reported, never saved twice
+
 • A failed job resumes from its last saved checkpoint
+
 • Documented with Swagger and protected by an API key
 
 Features
 
 • CSV upload with file type, empty-file and header checks
+
 • Row-level validation: missing fields, non-numeric quantity or price, zero or negative values, wrong date format, wrong column count
+
 • Chunked processing with Spring Batch, run in the background so the upload returns immediately
+
 • Status tracking: PENDING, PROCESSING, COMPLETED, FAILED
+
 • Downloadable error report (CSV) for invalid and duplicate rows
+
 • Duplicate detection on transactionId, within a file and against existing data
+
 • Restart after failure from the last saved checkpoint
+
 • Swagger UI for trying the API, and API key protection on all /files endpoints
+
 • JUnit 5 and Mockito unit tests
 
 Tech stack
